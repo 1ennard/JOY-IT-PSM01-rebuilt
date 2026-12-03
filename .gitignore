@@ -1,0 +1,13 @@
+# build outputs
+firmware/build/
+firmware/test/test_main
+firmware/test/preview
+firmware/test/*.ppm
+gui/build/
+gui/dist/
+*.spec
+__pycache__/
+*.pyc
+.pytest_cache/
+# vendor downloads used for re-analysis (never redistributed)
+tools/re/work/

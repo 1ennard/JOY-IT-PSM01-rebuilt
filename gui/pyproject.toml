@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "psm01"
+version = "1.0.0"
+description = "Control, logging and firmware flashing for the Joy-IT JT-PSM01 USB-C power supply"
+readme = "../README.md"
+requires-python = ">=3.8"
+dependencies = ["pyserial>=3.5"]
+license = { text = "MIT" }
+
+[project.scripts]
+psm01 = "psm01.cli:main"
+
+[project.gui-scripts]
+psm01-gui = "psm01.gui:main"
+
+[tool.setuptools]
+packages = ["psm01"]

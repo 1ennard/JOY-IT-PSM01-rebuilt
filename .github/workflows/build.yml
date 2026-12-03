@@ -1,0 +1,58 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi
+      - name: Build firmware
+        run: make -C firmware -j4
+      - name: Host unit tests (incl. golden data from the stock firmware)
+        run: make -C firmware test
+      - name: Emulated boot vs. stock hardware set-up
+        run: pip install unicorn pillow && make -C firmware emu
+      - uses: actions/upload-artifact@v4
+        with:
+          name: psm01-rebuilt-firmware
+          path: |
+            firmware/build/APP_JT-PSM01_REBUILT_V*.bin
+            firmware/build/psm01-rebuilt.elf
+            firmware/build/psm01-rebuilt.hex
+
+  gui-tests:
+    needs: firmware
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with: { name: psm01-rebuilt-firmware, path: firmware/build }
+      - run: pip install pyserial pytest
+      - run: python -m pytest -q gui/tests
+
+  gui-app:
+    needs: gui-tests
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pyserial pyinstaller
+      - name: Build single-file app
+        working-directory: gui
+        run: pyinstaller --onefile --windowed --name PSM01-Control psm01_gui.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PSM01-Control-${{ runner.os }}
+          path: gui/dist/*

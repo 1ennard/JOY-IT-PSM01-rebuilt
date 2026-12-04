@@ -21,6 +21,7 @@ power supply (0–30 V, 0–5 A, 150 W, AT32F415, 2.8" ST7789 display).
 ## What is in here
 
 ```
+CLAUDE.md             handover notes for an agent working with a real device on USB
 docs/                 reverse-engineering report, hardware map, protocol, flashing guide
 firmware/             PSM01-rebuilt firmware (C, arm-none-eabi-gcc, Artery AT32 library)
   src/app/            portable logic: PSU control, protocol, settings, UI, input

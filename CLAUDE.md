@@ -382,12 +382,15 @@ More names are in `tools/re/names.txt`.
 ## 7. Open points (to resolve with hardware)
 
 - [ ] Which key is "HOME" for manual bootloader entry.
-- [ ] Bootloader drive behaviour:
-  - label, file-name rules, verification;
-  - what happens on a bad image;
-  - whether it auto-restarts;
-  - whether the boot_request flag is cleared by the bootloader or only by the
-    app.
+- [ ] Bootloader drive behaviour (partly resolved 2026-12-04, see
+  `docs/hardware-validation.md`):
+  - [x] label `JT-PSM01`, FAT12 8 MB, only `Ready.TXT`, USB 2E3C:5720;
+  - [x] auto-restarts into the app after a good copy (Linux); `Ready.TXT` stays;
+  - [x] boot_request is **not** cleared by the bootloader: after BOOT, eject or
+    power-cycle returns to the bootloader until an image is copied;
+  - [x] settings/calibration survive a stock re-flash;
+  - [ ] copy from macOS + USB-C dock failed: isolate whether macOS or the dock;
+  - [ ] file-name rules (Artery reference: `A`+6 hex = offset), bad image.
 - [ ] Function of PA15 (driven high), PF7 (driven low), the TMR2 ~400 kHz
   drive on PA1 and the TMR10 bias PWM on PB8. These are reproduced 1:1; probe
   them with a scope only if the user wants to.

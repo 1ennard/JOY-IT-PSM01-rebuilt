@@ -39,7 +39,7 @@ Device replies and reports always use cmd `A1`.
 | C0 | input voltage | float | r | |
 | C1 | output set voltage | float | r/w | 0..30 V |
 | C2 | output set current | float | r/w | 0..5.1 A |
-| C3 | Vout, Iout, Pout | 3 x float | r | reported every 100 ms |
+| C3 | Vout, Iout, Pout | 3 x float | r | reported periodically: stock ~600 ms (measured), rebuilt 100 ms |
 | C4 | temperature | float | r | °C, NTC 10k/β3950 |
 | C5..D0 | presets M1..M6 (V, I, V, I, ...) | float | r/w | writing selects the group |
 | D1 | OVP | float | r/w | 0..31 V |
@@ -89,6 +89,11 @@ Device replies and reports always use cmd `A1`.
 3. send `B0` baud (with a stale checksum - a bug in `CmdMoudle.setContent`,
    so the firmware drops it), `DE`, `E0`, `DF`, `FF`
 4. the firmware now reports `C3` periodically and `DB/DC/DD` on change
+   (measured on stock V1.0.1, output on and off: `C0/C3/C4/E2/E3` together
+   every ~600 ms, 589–658 ms; `D9/DA` not sent unsolicited; `DD` is sent
+   **twice** per change; nothing unsolicited at session start. The rebuilt
+   firmware sends `C3` every 100 ms and the rest every 1 s. See
+   `docs/hardware-validation.md`.)
 5. on disconnect send `F1 C1 00 01 00 01`; the firmware then saves settings
 
 While a session is open the front panel is locked except for the POWER key.

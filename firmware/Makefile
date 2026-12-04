@@ -1,7 +1,9 @@
 # PSM01-rebuilt firmware
 #
 #   make            build build/psm01-rebuilt.{elf,bin,hex}
-#   make test       run host unit tests
+#   make fixtures   generate golden test data from the stock image (needs
+#                   tools/re/fetch_artifacts.sh first; never committed)
+#   make test       run host unit tests (builds the fixtures if missing)
 #   make emu        boot the ARM image in the emulator, compare with stock set-up
 #   make preview    render the UI screens to docs/img/*.png (host)
 #   make clean
@@ -17,6 +19,12 @@ PY      ?= python3
 BUILD   := build
 TARGET  := $(BUILD)/psm01-rebuilt
 VERSION := 1.0.0
+
+# golden data is produced locally from Joy-IT's image; nothing derived from
+# it is kept in git
+STOCK   ?= ../tools/re/work/fw/APP_JT-PSM01_V1.0.1_260709.bin
+FIXDIR  := test/fixtures
+FIXTURES := $(FIXDIR)/.stamp
 
 V := vendor/artery
 INC := -Isrc -Isrc/app -I$(V)/cmsis/core -I$(V)/cmsis/device -I$(V)/drivers/inc \
@@ -75,17 +83,26 @@ $(TARGET).hex: $(TARGET).elf
 fonts:
 	$(PY) tools/gen_fonts.py src/app/fonts.c
 
-test:
+fixtures: $(FIXTURES)
+
+$(FIXTURES): $(STOCK) ../tools/re/make_fixtures.py ../tools/re/psm01_emu.py
+	$(PY) ../tools/re/make_fixtures.py $(STOCK) $(FIXDIR)
+	touch $@
+
+$(STOCK):
+	@echo "stock image $(STOCK) missing: run tools/re/fetch_artifacts.sh" >&2; exit 1
+
+test: $(FIXTURES)
 	$(MAKE) -C test run
 
 preview:
 	$(MAKE) -C test png
 
-emu: $(TARGET).bin
+emu: $(TARGET).bin $(FIXTURES)
 	cd test && $(PY) emu_smoke.py ../$(TARGET).elf ../$(TARGET).bin
 
 clean:
 	rm -rf $(BUILD)
 	$(MAKE) -C test clean
 
-.PHONY: all fonts test preview emu clean
+.PHONY: all fonts fixtures test preview emu clean

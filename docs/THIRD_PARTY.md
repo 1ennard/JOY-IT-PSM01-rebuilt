@@ -15,6 +15,9 @@ Local changes to the Artery files:
 
 Not included: the Joy-IT firmware, bootloader, PC software and documents.
 They are only downloaded by `tools/re/fetch_artifacts.sh` for analysis.
-The golden test fixtures in `firmware/test/fixtures/` are a 400-byte
-default settings record, a table of set-point/PWM pairs and a list of
-register values/LCD commands observed while executing the stock firmware.
+The repository contains no bytes derived from the Joy-IT files. The golden
+test data (a 400-byte default settings record, a table of set-point/PWM
+pairs and the register values/LCD commands seen at stock boot) is generated
+locally into the git-ignored `firmware/test/fixtures/` by
+`make -C firmware fixtures` (`tools/re/make_fixtures.py`) after
+`fetch_artifacts.sh` has downloaded the official image.

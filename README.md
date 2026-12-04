@@ -26,7 +26,7 @@ docs/                 reverse-engineering report, hardware map, protocol, flashi
 firmware/             PSM01-rebuilt firmware (C, arm-none-eabi-gcc, Artery AT32 library)
   src/app/            portable logic: PSU control, protocol, settings, UI, input
   src/hal_at32.c      AT32F415 board layer (clocks, GPIO, PWM, ADC/DMA, LCD, USB CDC, flash)
-  test/               host unit tests, UI preview renderer, emulator smoke test, golden fixtures
+  test/               host unit tests, UI preview renderer, emulator smoke test
 gui/                  Python package psm01: protocol, device client, flasher, simulator, CLI, Tk GUI
 tools/re/             reproducible RE toolkit (artifact fetcher, Unicorn board emulator, ...)
 ```
@@ -69,7 +69,9 @@ next preset (hold: preset menu) · **MENU** settings · **POWER** output (hold: 
 ```
 sudo apt install gcc-arm-none-eabi libnewlib-arm-none-eabi
 make -C firmware            # -> firmware/build/APP_JT-PSM01_REBUILT_V1.0.0.bin
-make -C firmware test       # 128 host tests (incl. golden data from the stock firmware)
+sh tools/re/fetch_artifacts.sh   # stock image for the golden tests (git-ignored)
+pip install unicorn pillow  # emulator, also generates the golden data
+make -C firmware test       # 128 host tests (golden data generated from the stock firmware)
 make -C firmware emu        # boot the ARM image in the emulator, compare with stock set-up
 make -C firmware preview    # render the UI screens to docs/img
 ```

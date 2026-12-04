@@ -32,7 +32,7 @@ family.
   stream; `tools/re/callfn.py` executes single routines (used to identify the
   Keil soft-float library and to confirm behaviour at boundaries);
   `tools/re/make_fixtures.py` produces golden test data from the original
-  code.
+  code (generated locally, never committed).
 * Artery's BSD-licensed AT32F415 firmware library (headers, SVD, USB stack).
 
 ## Step by step

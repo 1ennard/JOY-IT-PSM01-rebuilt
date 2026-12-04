@@ -9,5 +9,7 @@ gui/dist/
 __pycache__/
 *.pyc
 .pytest_cache/
+# golden test data generated from the stock image (make -C firmware fixtures)
+firmware/test/fixtures/
 # vendor downloads used for re-analysis (never redistributed)
 tools/re/work/

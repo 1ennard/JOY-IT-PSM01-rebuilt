@@ -80,7 +80,7 @@ firmware/
     protocol.{h,c}        frame parser, read/write handlers, periodic reports, E9/EA extensions
     app.{h,c}             glue: settings load/save scheduling, bootloader request, main loop
     ui.c gfx.{h,c} fonts.c input.{h,c}   on-device UI (MAIN / MENU / UPDATE), 4-bit fonts, keys + encoder
-  test/                   host tests (test_main.c, host_hal.*), preview.c, emu_smoke.py, fixtures/
+  test/                   host tests (test_main.c, host_hal.*), preview.c, emu_smoke.py, fixtures/ (generated, git-ignored)
   tools/                  gen_fonts.py, check_image.py
   vendor/artery/          Artery AT32F415 library V2.1.8 (system_at32f415.c patched: VECT_TAB_OFFSET overridable)
 gui/
@@ -107,8 +107,10 @@ Joy-IT binaries, the PC tool, the PDFs or a bootloader dump.**
 sudo apt install gcc-arm-none-eabi libnewlib-arm-none-eabi python3-serial python3-tk
 pip install unicorn pillow pytest          # emulator + preview + tests
 
+sh tools/re/fetch_artifacts.sh   # Joy-IT files into tools/re/work/ (git-ignored)
 make -C firmware -j4        # -> firmware/build/APP_JT-PSM01_REBUILT_V1.0.0.bin (+ .elf/.hex/.map)
-make -C firmware test       # 128 host tests (ASan/UBSan), golden data from the stock firmware
+make -C firmware fixtures   # golden data from the stock image -> firmware/test/fixtures/ (git-ignored)
+make -C firmware test       # 128 host tests (ASan/UBSan); builds the fixtures if missing
 make -C firmware emu        # boots the ARM image in Unicorn, compares 57 registers + ST7789 init with stock
 make -C firmware preview    # renders UI screens to docs/img/*.png
 python -m pytest -q gui/tests
@@ -119,6 +121,10 @@ cd gui && python -m psm01.gui              # GUI (or: pip install ./gui; psm01-g
 
 Last known good: clean build with no warnings, 78,280 bytes (34 % of the
 224 KiB slot), 14 KiB RAM; 128/128 host tests, emu smoke passed, 7/7 pytest.
+
+**No Joy-IT-derived bytes in git.** The golden fixtures are generated from
+the downloaded image and are git-ignored; history was rewritten on
+2026-12-04 to remove the copies committed earlier. Keep it that way.
 
 **All four must pass before you flash a build.** `firmware/tools/check_image.py`
 runs automatically after `make` and rejects images outside the app slot.
@@ -446,8 +452,8 @@ More names are in `tools/re/names.txt`.
 - **Stock parity first.** Hardware set-up and power sequencing must stay
   identical to stock unless hardware testing proves stock wrong. Then
   document the change in `docs/reverse-engineering.md` → "Differences"; if
-  register values change, update `firmware/test/fixtures/stock_boot_reference.json`
-  handling in `emu_smoke.py`.
+  register values change, update the `IGNORE` handling in `emu_smoke.py`
+  (the compared register list is `REF_REGS` in `tools/re/make_fixtures.py`).
 - Every behaviour change in `firmware/src/app/` gets a host test in
   `firmware/test/test_main.c`. Every protocol change gets a pytest test and a
   `docs/protocol.md` update. Keep `gui/psm01/simulator.py` in sync so demo

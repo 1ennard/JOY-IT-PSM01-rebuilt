@@ -14,10 +14,14 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi
       - name: Build firmware
         run: make -C firmware -j4
-      - name: Host unit tests (incl. golden data from the stock firmware)
+      - name: Fetch the stock image (golden data is generated, never committed)
+        run: sh tools/re/fetch_artifacts.sh
+      - name: Golden test data from the stock firmware
+        run: pip install unicorn pillow && make -C firmware fixtures
+      - name: Host unit tests
         run: make -C firmware test
       - name: Emulated boot vs. stock hardware set-up
-        run: pip install unicorn pillow && make -C firmware emu
+        run: make -C firmware emu
       - uses: actions/upload-artifact@v4
         with:
           name: psm01-rebuilt-firmware
